@@ -1,0 +1,6 @@
+{
+  "nflPostseason": "playoff|post[ _-]?season|wild[ _-]card|divisional|conference[ _-]championship|super[ _-]bowl",
+  "nflLeague": "regular[ _-]season|preseason",
+  "fcProGroup": "\\b(?:group(?:[ _-]stage|[ _-][a-z0-9]+)?|round[ _-]robin|league[ _-]phase)\\b",
+  "fcProDecider": "\\b(?:knockout|elimination|playoffs?|finals?|rematch|tiebreak)\\b"
+}
