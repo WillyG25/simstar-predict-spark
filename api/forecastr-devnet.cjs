@@ -48,7 +48,7 @@ async function openDevnetClient(env = process.env, signal) {
 async function syncForecastrMarket({ client, fixtureId, sport = 'football', question = '', fetchFixture, fetchResult, fetchQuestionResult, validateQuestion, create, createOnly = false, funder, credits, now = Date.now(), assertActive = () => {} }) {
   const { ComputeBudgetProgram, PublicKey, Transaction } = require('@solana/web3.js')
   const { CU } = require('@pm-amm/sdk')
-  const { practiceFixtureId, practiceMarketId, practiceOutcome, PRACTICE_SPORTS, PRACTICE_MIN_DURATION, PRACTICE_RESULT_WINDOW_MS } = await import('../shared/forecastr-devnet.mjs')
+  const { practiceFixtureId, practiceMarketId, practiceMarketName, practiceTradingClose, practiceMarketKickoff, practiceOutcome, PRACTICE_SPORTS, PRACTICE_MIN_DURATION, PRACTICE_RESULT_WINDOW_MS } = await import('../shared/forecastr-devnet.mjs')
   const id = practiceFixtureId(fixtureId, sport)
   if (!id || !PRACTICE_SPORTS.includes(sport)) throw new Error('A canonical match is required')
   const authority = client.walletPubkey()
@@ -79,7 +79,7 @@ async function syncForecastrMarket({ client, fixtureId, sport = 'football', ques
     if (funder && (!Number.isInteger(credits) || credits < 5 || credits > 1000)) throw new Error('Choose 5–1,000 test credits.')
     const instructions = [
       ComputeBudgetProgram.setComputeUnitLimit({ units: CU.HEAVY }),
-      await client.ix.initializeMarket({ authority, marketId, endTs: Math.floor(kickoff / 1000), name: `Forecastr ${sport} ${id}${question ? ` ${question}` : ''}`, initialPriceBps: 5000 }),
+      await client.ix.initializeMarket({ authority, marketId, endTs: Math.floor(practiceTradingClose(kickoff, sport, question) / 1000), name: practiceMarketName(id, sport, question), initialPriceBps: 5000 }),
       await client.ix.depositLiquidity({ signer: depositor, market: address, amount: (funder ? credits : 50) * 1_000_000 }),
     ]
     if (funder) {
@@ -95,7 +95,7 @@ async function syncForecastrMarket({ client, fixtureId, sport = 'football', ques
     return result('created', { signature })
   }
 
-  const originalKickoff = market.endTs.toNumber() * 1000
+  const originalKickoff = practiceMarketKickoff(market.name, market.endTs.toNumber() * 1000, id, sport, question)
   const cancelled = ['cancelled', 'canceled', 'abandoned', 'void'].includes(state)
   const finished = isFinalSportResult(fixture)
     || (sport === 'football' && !isNonResult(fixture) && String(fixture.period || '').trim().toLowerCase() === 'ft')

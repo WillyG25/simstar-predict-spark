@@ -34,7 +34,8 @@ test('practice market creates and funds once and resolves only after the cutoff'
   const kickoff = now + 360_000
   const authority = PublicKey.unique()
   const collateralMint = PublicKey.unique()
-  const state = { authority, collateralMint, endTs: { toNumber: () => kickoff / 1000 }, resolved: false }
+  const close = kickoff + 75 * 60_000
+  const state = { authority, collateralMint, endTs: { toNumber: () => close / 1000 }, name: [], resolved: false }
   const calls = []
   let created = false
   let fixtureStatus = 'notstarted'
@@ -45,7 +46,11 @@ test('practice market creates and funds once and resolves only after the cutoff'
     fetchMarket: async () => created ? state : null,
     sendIxs: async () => { created = true; return 'create-signature' },
     ix: {
-      initializeMarket: async params => { calls.push(['initialize', params.endTs, params.initialPriceBps]); return {} },
+      initializeMarket: async params => {
+        state.name = [...Buffer.from(params.name), 0, 0]
+        calls.push(['initialize', params.endTs, params.initialPriceBps])
+        return {}
+      },
       depositLiquidity: async params => { calls.push(['seed', params.amount]); return {} },
     },
     send: { resolveMarket: async (_address, side) => { calls.push(['resolve', side]); return 'settle-signature' } },
@@ -56,12 +61,17 @@ test('practice market creates and funds once and resolves only after the cutoff'
     fetchResult: async () => ({ home_score: 2, away_score: 0 }),
   }
   assert.equal((await syncForecastrMarket(options)).status, 'created')
-  assert.deepEqual(calls, [['initialize', kickoff / 1000, 5000], ['seed', 50_000_000]])
+  assert.deepEqual(calls, [['initialize', close / 1000, 5000], ['seed', 50_000_000]])
   assert.equal((await syncForecastrMarket(options)).status, 'open')
-  assert.equal((await syncForecastrMarket({ ...options, now: kickoff + 1 })).status, 'awaiting-result')
+  assert.equal((await syncForecastrMarket({ ...options, now: kickoff + 1 })).status, 'open')
+  assert.equal((await syncForecastrMarket({ ...options, now: close })).status, 'awaiting-result')
   fixtureStatus = 'finished'
-  assert.equal((await syncForecastrMarket({ ...options, now: kickoff + 1 })).status, 'settled')
+  assert.equal((await syncForecastrMarket({ ...options, now: close })).status, 'settled')
   assert.deepEqual(calls.at(-1), ['resolve', 'yes'])
+  // Existing pools and special questions retain their original cutoff.
+  state.name = [...Buffer.from('Forecastr football 42')]
+  state.endTs = { toNumber: () => kickoff / 1000 }
+  assert.equal((await syncForecastrMarket({ ...options, now: kickoff })).status, 'settled')
   const question = await syncForecastrMarket({ ...options, question:'both', validateQuestion: () => true, now:kickoff + 1,
     fetchResult: async () => { assert.fail('A question market uses the question result') },
     fetchQuestionResult: async (_id, event) => {
@@ -79,4 +89,21 @@ test('practice market creates and funds once and resolves only after the cutoff'
     fetchResult: async () => assert.fail('A retirement must not settle from a partial score'),
   })
   assert.equal(retired.status, 'awaiting-result')
+})
+
+
+test('in-play closing policy preserves kickoff, question, sport, and legacy boundaries', async () => {
+  const { practiceMarketKickoff, practiceMarketName, practiceTradingClose, practiceTradingOpen } = await import('../shared/forecastr-devnet.mjs')
+  const kickoff = 1_800_000_000_000
+  const close = practiceTradingClose(kickoff, 'football', '')
+  const label = [...Buffer.from(practiceMarketName('42', 'football')), 0]
+  assert.equal(close, kickoff + 75 * 60_000)
+  assert.equal(practiceMarketKickoff(label, close, '42', 'football', ''), kickoff)
+  assert.equal(practiceMarketKickoff('Forecastr football 42', kickoff, '42', 'football', ''), kickoff)
+  assert.equal(practiceTradingClose(kickoff, 'football', 'both'), kickoff)
+  assert.equal(practiceTradingClose(kickoff, 'tennis', ''), kickoff)
+  assert.equal(practiceTradingOpen(false, close, false, kickoff), true)
+  assert.equal(practiceTradingOpen(false, close, true, kickoff + 1), false)
+  assert.equal(practiceTradingOpen(true, close, false, kickoff + 1), false)
+  assert.equal(practiceTradingOpen(false, close, false, close), false)
 })

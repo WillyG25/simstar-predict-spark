@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { executablePracticeQuote, PRACTICE_AGENT_CREDITS } from '../../shared/forecastr-devnet.mjs'
+import { executablePracticeQuote, practiceTradingOpen, PRACTICE_AGENT_CREDITS } from '../../shared/forecastr-devnet.mjs'
 import type { PracticeMatchParticipants } from '../lib/practiceTypes'
 import {
   readPracticeWallet, loadPracticeMarket, preparePracticeOrder, confirmPracticeOrder,
@@ -45,7 +45,7 @@ export function ForecastrMarketScout({ authority, sport, fixtures }: {
           if (!wallet) { setMessage('Start free practice on an open market first.'); return }
           const candidates = await Promise.allSettled(fixtures.slice(0, 3).map(async fixture => {
             const market = await loadPracticeMarket(authority, fixture.id, sport)
-            if (!market || market.account.resolved || market.account.endTs.toNumber() * 1000 <= Date.now()) return []
+            if (!market || !practiceTradingOpen(market.account.resolved, market.account.endTs.toNumber() * 1000)) return []
             const quotes = await Promise.allSettled((['yes', 'no'] as const).map(side => preparePracticeOrder(market, wallet, side, PRACTICE_AGENT_CREDITS)))
             return quotes.flatMap(quote => {
               if (quote.status !== 'fulfilled') return []

@@ -6,6 +6,37 @@ export const PRACTICE_FAUCET = 'https://pm-amm-devnet.vercel.app/api/faucet'
 export const PRACTICE_MIN_DURATION = 300
 export const PRACTICE_RESULT_WINDOW_MS = 7 * 86400_000
 export const PRACTICE_AGENT_CREDITS = 5
+export const FOOTBALL_PRACTICE_LIVE_MINUTES = 75
+const FOOTBALL_PRACTICE_LIVE_MS = FOOTBALL_PRACTICE_LIVE_MINUTES * 60_000
+const LIVE_FOOTBALL_MARKET_PREFIX = 'Forecastr live football '
+
+export function practiceInPlay(sport = 'football', question = '') {
+  return sport === 'football' && !question
+}
+
+export function practiceTradingClose(kickoff, sport, question) {
+  return kickoff + (practiceInPlay(sport, question) ? FOOTBALL_PRACTICE_LIVE_MS : 0)
+}
+
+export function practiceMarketName(id, sport, question = '') {
+  return practiceInPlay(sport, question)
+    ? LIVE_FOOTBALL_MARKET_PREFIX + id
+    : `Forecastr ${sport} ${id}${question ? ` ${question}` : ''}`
+}
+
+export function practiceMarketKickoff(name, close, id, sport, question) {
+  const label = Array.isArray(name) || name instanceof Uint8Array
+    ? new TextDecoder().decode(Uint8Array.from(name)).replace(/\0+$/, '')
+    : name
+  return practiceInPlay(sport, question) && label === LIVE_FOOTBALL_MARKET_PREFIX + id
+    ? close - FOOTBALL_PRACTICE_LIVE_MS
+    : close
+}
+
+
+export function practiceTradingOpen(resolved, close, fixtureClosed = false, now = Date.now()) {
+  return !resolved && !fixtureClosed && Number.isFinite(close) && close > now
+}
 
 export function executablePracticeQuote(ranked, now = Date.now()) {
   return ranked.find(item => item.quote.amount === PRACTICE_AGENT_CREDITS
