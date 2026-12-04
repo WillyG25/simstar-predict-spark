@@ -36,8 +36,8 @@ The inspector reads the demo market from Solana Devnet and requires no signer. Y
 
 | Stage | What happens |
 | --- | --- |
-| Open and fund | The host verifies the fixture and its scheduled start. The publisher derives the market address from the issuer, sport, fixture, and optional question. The wallet supplies test collateral in the initialize-and-fund transaction. |
-| Trade | New football match-winner pools accept Devnet orders during in-play trading, up to 75 minutes after scheduled kickoff. The chain enforces the closing timestamp set at creation. Game Day displays that time and stops offering orders earlier when the match is over or play is suspended. |
+| Open and fund | The host authenticates the request and verifies the fixture, its scheduled start, and any match question. The publisher derives the market address from the issuer, sport, fixture, and optional question. The wallet supplies test collateral in the initialize-and-fund transaction. |
+| Trade | Eligible football match-winner pools can open before or during the match. Trading closes 75 minutes after scheduled kickoff, and opening a pool requires enough time for the program’s minimum duration and transaction confirmation. The chain enforces the closing timestamp set at creation. Game Day displays that time and stops offering orders earlier when the match is over or play is suspended. |
 | Await settlement | After the on-chain close, the host checks the official match result. An unresolved result remains pending. The configured settlement job retries it. |
 | Settle and claim | The issuer resolves the pool from the verified result. For “Will the home team win?”, a draw resolves **No**. Wallets can then check their balances and claim winning shares. |
 
@@ -51,4 +51,4 @@ Question markets and other sports open with a kickoff cutoff. Existing pool addr
 4. Use `loadPracticeMarket` to verify the pool’s issuer and collateral. Simulate the selected side with `preparePracticeOrder` and submit with `confirmPracticeOrder` only after the user approves the individual practice order. The market scout compares up to three candidates and submits at most one five-test-credit order per opt-in.
 5. Read the pool and transaction receipts on [Solana Devnet Explorer](https://explorer.solana.com/?cluster=devnet). The integration uses Devnet test assets and the deployed [Predict Spark program](https://explorer.solana.com/address/GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y?cluster=devnet).
 
-The public checkout contains the integration and its test harness. The live Game Day page supplies the match feed, forecasts, and authenticated publishing flow. Forecastr’s points competition has its own pre-match pick locks.
+The public checkout contains the integration and its test harness. The live Game Day page supplies the match feed, forecasts, and authenticated publishing flow. Choose Devnet in Game Day to open or trade practice markets with free test credits. Forecastr’s points competition has its own pre-match pick locks.

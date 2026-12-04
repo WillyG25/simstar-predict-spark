@@ -60,7 +60,14 @@ test('practice market creates and funds once and resolves only after the cutoff'
     fetchFixture: async () => ({ id: 42, status: fixtureStatus, event_date: new Date(kickoff).toISOString() }),
     fetchResult: async () => ({ home_score: 2, away_score: 0 }),
   }
-  assert.equal((await syncForecastrMarket(options)).status, 'created')
+  fixtureStatus = 'inprogress'
+  assert.equal((await syncForecastrMarket({ ...options, sport: 'tennis', now: kickoff + 1 })).status, 'closed')
+  assert.equal((await syncForecastrMarket({ ...options, question: 'both', validateQuestion: () => true, now: kickoff + 1 })).status, 'closed')
+  assert.equal((await syncForecastrMarket({ ...options, now: close - 1 })).status, 'closed')
+  fixtureStatus = 'finished'
+  assert.equal((await syncForecastrMarket({ ...options, now: kickoff + 1 })).status, 'closed')
+  fixtureStatus = 'inprogress'
+  assert.equal((await syncForecastrMarket({ ...options, now: kickoff + 1 })).status, 'created')
   assert.deepEqual(calls, [['initialize', close / 1000, 5000], ['seed', 50_000_000]])
   assert.equal((await syncForecastrMarket(options)).status, 'open')
   assert.equal((await syncForecastrMarket({ ...options, now: kickoff + 1 })).status, 'open')
