@@ -28,7 +28,7 @@ This repository contains the Solana Devnet **Predict Spark pm-AMM** integration 
 
 ### Multi-sport Devnet runs (8 Dec 2026)
 
-Thirteen additional Devnet pools (50 test credits each) and fifteen finalized orders (thirteen manual, two agent, 5 test credits each) across nine sports, bringing the verified total with Spurs–Fulham to **14 Devnet pools and 32 finalized transactions across 9 sports**. All trades use Devnet test credits and any market address below can be copied directly into `npm run inspect <market-address>`:
+Thirteen additional Devnet pools (50 test credits each) and fifteen finalized orders (thirteen manual, two agent, 5 test credits each) across nine sports, bringing the verified total with Spurs–Fulham, three automatic settlements, and one winning-share claim to **14 Devnet pools and 36 finalized transactions across 9 sports**. All trades use Devnet test credits and any market address below can be copied directly into `npm run inspect <market-address>`:
 
 | Sport | Fixture | Market account | Transactions |
 | --- | --- | --- | --- |
@@ -45,6 +45,10 @@ Thirteen additional Devnet pools (50 test credits each) and fifteen finalized or
 | Padel | Alfonso / Libaak vs Galán / Chingotto | [`6JAM5hi4wvHJJapRJPoHc3TXGjnEYE7fw6dy3VH2MsGR`](https://solscan.io/account/6JAM5hi4wvHJJapRJPoHc3TXGjnEYE7fw6dy3VH2MsGR?cluster=devnet) | [Create](https://solscan.io/tx/5LBgGpVh5bBWvvmBy8VyroGzMtLHEQNcpCw3oh5EtWEZQb3AVsBuxTqNNn56v451QSQLoY7V9k9jccGDqNKjuY2x?cluster=devnet), [Manual](https://solscan.io/tx/Sw76bwNL1fFz6UemHbrKhdfAb7DjrTYXWynbBMQepQeT4tgmnUvdQVrshyZezctTGgwtdavTrQpCbDaKepXAqBa?cluster=devnet) |
 | Horse racing | Prix du Fer à Cheval Hurdle (Success Steps to win) | [`4izc9cBtdW8uCZfweuoV6QuG3PuPtGt1NQ1gbie6W1qk`](https://solscan.io/account/4izc9cBtdW8uCZfweuoV6QuG3PuPtGt1NQ1gbie6W1qk?cluster=devnet) | [Create](https://solscan.io/tx/4X3oLiggwTeP58rvvjMtHRA7FjPoxd1uMDjBgrq56ExCNsrnhNjs1grYKk48AuW9sfW6raP1mBkfzk7HeGwsNCcj?cluster=devnet), [Manual](https://solscan.io/tx/4iTXCyJKfgebVz4pX11caTzYfBcTr9zbQwf3wzq4ysAkjpCsUy7fxqfA8dkouYkTxnAuBR4TLw1RRSt8Bc7x3odm?cluster=devnet) |
 | NFL | New England Patriots vs Minnesota Vikings | [`8t54Seq2eSSfRn36xrLbYAETTqb7sSGPmKja6QsLrm3i`](https://solscan.io/account/8t54Seq2eSSfRn36xrLbYAETTqb7sSGPmKja6QsLrm3i?cluster=devnet) | [Create](https://solscan.io/tx/wjh8PvPUxeXXvxz9KLQHzcBopgrBeNjPReboHvQbmH5FArMHKXYZ4Ap8X8rbrHY7Zd9JMDDHw7TMY872C2yjpsd?cluster=devnet), [Manual](https://solscan.io/tx/4CUHPGZaHF9TSuvyT9oZNNbJZF1YNQp6wyKnH7G68vhixyD1qowAs444KunSXgTB1bpkuEdwHbBABFaPxB31QKRy?cluster=devnet) |
+
+### Verified automatic settlements and claim
+
+Finalized Solana Devnet transactions verify that SimStar's scheduled settlement job automatically resolved markets in [tennis](https://solscan.io/tx/4K5k53mtVG8ZonwkjD5LPAh1dt9DehKwAi1UPiNtp7M6JzV7YfVRG1wHmzWwyoYPJkmMeE7zztuqs9V2kqghTK5c?cluster=devnet), [darts](https://solscan.io/tx/4cUhrjP6qAaarANLBXRUKyhJpyZqW8eedQ55PKVvkAt9LtcSWoT5ZKsA9mP6KqnVwh87hqJasUQGv3ASVvSHzatK?cluster=devnet), and [horse racing](https://solscan.io/tx/5g3rwLLnmsT7GfH3ngb8o7vULJY26HMZjYjtEhboeTpxzYJEX2dbnsLobxfBqKjdRqzAvDTizHEeShrYLDWt1dAU?cluster=devnet) without manual intervention (in addition to the settled football market above). A separate transaction verifies a winning-share [claim of 9.51 test credits](https://solscan.io/tx/4RpXQAnBcrdEDwKpXUYHiCS8ma1uamEEfFiEUyoDfecQEWWyq1fKgcXWABurTrTeV5jWu38tngYiEJHg9eTsnbRk?cluster=devnet). No real funds were used.
 
 ## Run the checks
 
