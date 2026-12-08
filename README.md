@@ -7,6 +7,12 @@ This repository contains the Solana Devnet **Predict Spark pm-AMM** integration 
 
 > **Naming note:** Source files in this repo use the `forecastr` prefix (`forecastr-devnet.cjs`, `forecastrDevnet.ts`, `ForecastrMarketScout.tsx`). **Forecastr** is the internal name for SimStar's forecasting module; users see it as **SimStar Game-Day**.
 
+## Problem and solution
+
+**Problem.** Sports forecasts are easy to publish and hard to trust. A model can claim an edge, but fans cannot test it against a live price, most fixtures outside headline matches have no market makers, and there is no public record that a prediction was made before the result.
+
+**Solution.** SimStar Game-Day compares Forecastr's match probabilities with live market prices and opens a Predict Spark pm-AMM pool for any verified fixture, so quotes are always available. Pools settle from a verified final score, and every step (pool creation, manual and agent orders, settlement) leaves a Devnet receipt you can verify with `npm run inspect`. The bounded agent scans at most three pools and places at most one 5-credit order per explicit opt-in, only when the fresh quote still clears the minimum edge.
+
 ## Quick links and on-chain receipts
 
 | Item | Link |
@@ -59,7 +65,7 @@ npm run inspect
 
 SimStar already existed before 1 December as a live multi-sport app (web, iOS, macOS, Google Play, and Solana dApp Store) with match stats and the Forecastr probability model across ten sports. Everything below was built during the 1–8 December hackathon window:
 
-- **SimStar Game-Day desk & public Model Track Record:** the `/gameday` match desk comparing Forecastr probabilities against live market implied odds, plus public Brier score / log-loss calibration reporting.
+- **SimStar Game-Day desk & public Model Track Record:** the `/gameday` match desk comparing Forecastr probabilities against live market implied odds, plus the published public Model Track Record view surfacing Forecastr's Brier score and log-loss calibration in Game-Day.
 - **Predict Spark Devnet publisher & settlement (`api/forecastr-devnet.cjs`, `shared/forecastr-devnet.mjs`):** deterministic fixture-scoped market IDs (issuer + sport + canonical fixture ID + optional question), initialize-and-fund transaction builder, 75-minute in-play football trading cutoffs, and verified-score resolution with an explicit draw-resolves-No rule for match-winner pools.
 - **Browser practice wallet & order client (`src/lib/forecastrDevnet.ts`):** browser-local Devnet wallet creation, test-credit faucet requests, exact pm-AMM share simulation with `minOutput` slippage protection, position reads, and winning-share claims.
 - **Bounded Agent Market Search (`src/components/ForecastrMarketScout.tsx`):** scans up to three open pools against Forecastr probabilities, ranks positive expected edge, and can place at most one 5-credit order per explicit user opt-in when the fresh quote still clears the minimum edge at `minOutput`.
