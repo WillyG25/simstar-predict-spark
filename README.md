@@ -1,20 +1,45 @@
 # SimStar Game-Day / Predict Spark
 
-This repository contains the Predict Spark integration used by SimStar Game-Day for the Solana Perps and Prediction Markets Hackathon. It includes the Devnet market publisher and settlement logic, the browser-side practice wallet and order client, and the Agent Market Search component. SimStar's sports data, forecasting engine, and application are operated separately.
+This repository contains the Solana Devnet **Predict Spark pm-AMM** integration built for **SimStar Game-Day** during the Solana Perps and Prediction Markets Hackathon (1–8 Dec 2026). It includes the Devnet market publisher and verified-score settlement logic, the browser-side practice wallet and order client, the bounded Agent Market Search component, and a no-signer Devnet inspector and test suite.
 
-## Review the integration
+[![Watch the 2:25 SimStar Game-Day live demo](docs/gameday-devnet-preview.jpg)](https://simstar-gameday-demo-video.vercel.app/)
+*Click the image to watch the 2:25 Desktop + Mobile demo: live pool funding, manual and agent orders, Solscan Devnet receipts, and full-time settlement.*
 
-[Watch the 2:25 hackathon demo](https://simstar-gameday-demo-video.vercel.app/)
+> **Naming note:** Source files in this repo use the `forecastr` prefix (`forecastr-devnet.cjs`, `forecastrDevnet.ts`, `ForecastrMarketScout.tsx`). **Forecastr** is the internal name for SimStar's forecasting module; users see it as **SimStar Game-Day**.
 
-- [Live Game-Day](https://simstar.space/gameday) and [settled Spurs–Fulham practice market](https://simstar.space/gameday/209664?sport=football&practice=settlement)
-- [Pool creation and 50-test-credit deposit](https://solscan.io/tx/38YKb8dPzypraNy9DaEzpeFTnY3FiC3PYc8oQPLZVivjC3E7e4CQVzmEuUxGAwZSHfx4xawuoPpuEnj8oUru3nyN?cluster=devnet)
-- [Manual five-credit order](https://solscan.io/tx/3L7JgR1zPtpNo9zn7MswnsusAj6pUrD4eA5SuXd3TZdbXgw3CVFcrD8tFywvcuV7PDiN8525LYCTyPLRVJoEePiJ?cluster=devnet)
-- [Agent five-credit order](https://solscan.io/tx/4vAiEbnGGezZL7CUbWPbsugyBiWppThpPeCAr37W3edxZJV4B3ZuGypheHb5YecZUPxj29AiUxyJNucAiLMnz2LY?cluster=devnet)
-- [Finalized settlement](https://explorer.solana.com/tx/jeHNjFsgbKGS7CT6qrzW79RM9ZyBrCWFjampwgGRsxr7KpBi4T5FyxL11yK1Z8kNGWsb9LVQEtiEJYy8LbCnG4E?cluster=devnet)
+## Quick links & on-chain receipts
 
-## Run the checks
+| Item | Link |
+| --- | --- |
+| 2:25 hackathon demo | [simstar-gameday-demo-video.vercel.app](https://simstar-gameday-demo-video.vercel.app/) |
+| Live Game-Day app | [simstar.space/gameday](https://simstar.space/gameday) |
+| Settled Spurs–Fulham market (1–1 FT, resolved No) | [simstar.space/gameday/209664](https://simstar.space/gameday/209664?sport=football&practice=settlement) |
+| Devnet market account | [`FZPNEptKF49WCiJXHV32tDHi9VgGtFpTdLgbL52T3i3H`](https://explorer.solana.com/address/FZPNEptKF49WCiJXHV32tDHi9VgGtFpTdLgbL52T3i3H?cluster=devnet) |
+| Pool creation & 50-credit deposit | [Solscan tx](https://solscan.io/tx/38YKb8dPzypraNy9DaEzpeFTnY3FiC3PYc8oQPLZVivjC3E7e4CQVzmEuUxGAwZSHfx4xawuoPpuEnj8oUru3nyN?cluster=devnet) |
+| Manual 5-credit order | [Solscan tx](https://solscan.io/tx/3L7JgR1zPtpNo9zn7MswnsusAj6pUrD4eA5SuXd3TZdbXgw3CVFcrD8tFywvcuV7PDiN8525LYCTyPLRVJoEePiJ?cluster=devnet) |
+| Agent 5-credit order | [Solscan tx](https://solscan.io/tx/4vAiEbnGGezZL7CUbWPbsugyBiWppThpPeCAr37W3edxZJV4B3ZuGypheHb5YecZUPxj29AiUxyJNucAiLMnz2LY?cluster=devnet) |
+| Finalized settlement (`winning_side=No`) | [Solana Explorer tx](https://explorer.solana.com/tx/jeHNjFsgbKGS7CT6qrzW79RM9ZyBrCWFjampwgGRsxr7KpBi4T5FyxL11yK1Z8kNGWsb9LVQEtiEJYy8LbCnG4E?cluster=devnet) |
 
-Use Node.js 22 or newer.
+### Multi-sport Devnet runs (8 Dec 2026)
+
+Eight additional Devnet pools and ten finalized orders (eight manual, two agent) across four sports — all test credits on Devnet, inspectable locally via `npm run inspect <market-address>`:
+
+| Sport | Fixture | Market account | Transactions |
+| --- | --- | --- | --- |
+| Football | Wrexham vs Charlton Athletic | [`HGNMFf4...WF6v`](https://solscan.io/account/HGNMFf4WUo1nBSyvWCiGKrZPC2ZWXZxMWGKe25SKWF6v?cluster=devnet) | [Create](https://solscan.io/tx/2JrYXkUnNFNX6ygRTodnVtJkfKL3MD1xUJmM874qYbxpskHuGKMqKFjXuSs4VGGs1RUKdPqk5nSBrcY4gFAq8nqN?cluster=devnet), [Manual](https://solscan.io/tx/4rQufTNvxycfGYLB2T2otDuW9bRKpwnY5S3h8jxULDKWBotVtSHpZSX9kZ7iD1Qf1ZSzmhbYWcFs7VKJiduz2P6J?cluster=devnet), [Agent](https://solscan.io/tx/4tCMzkZ7fsAKnSsJtP46MDrA53TAMpHYjxFQNZQkF2Tbnw5p1xxuNz9TyLwuvve2AGCRfRVX4pcbKX2iGnJs41PG?cluster=devnet) |
+| Football | West Bromwich Albion vs Cardiff City | [`kZwD6sa...fHQH`](https://solscan.io/account/kZwD6sahDUWR56Q7Lcn13ibMN8rBQZ45HVrzZuCfHQH?cluster=devnet) | [Create](https://solscan.io/tx/4iDEhdBNzAJTH8oiEFeeh7HpG8oCpJ1GDpPUcJu8tVZ8iDrD47T9DceKAuwU8hkhgYFJji4emCoPHgUqTtawJLTC?cluster=devnet), [Manual](https://solscan.io/tx/65gfA2VWoJKByhVbZCfVepjftzMWY5b1AeNoVpWXGn2jBSzPYTB8yKKvv6kscNLyima9G1zengnsbePbAGg7gG4k?cluster=devnet) |
+| Basketball | Barça Basket vs Força Lleida CE | [`EummMSx...aSxs`](https://solscan.io/account/EummMSxzDC46N2jDUaQ2GBwVhuxetbdbpK31MPXWaSxs?cluster=devnet) | [Create](https://solscan.io/tx/4idUjHhCeaR7GwmHyZ2f6WDA6yqZZgU2sKthCZ8q9ksBSt1DzFeCPDpMrHgoH9U1P5P2Yx8HLR1QZkSqaVhqr2Wh?cluster=devnet), [Manual](https://solscan.io/tx/4YGPkcASbRiDX6ksQLW2EDzTPu3JBttKbGpGEfs2Acpym7LLz48iw5yxi4FdE2XW4PeT1YYRvWVGU6pJtG3VcL8L?cluster=devnet), [Agent](https://solscan.io/tx/4XaGWZzvvAs16nhHeN4n8ANeC4jioJWwdvjtET1jVSUKE4hBhxmhszc3dHeV6Nxy9341FuLmWShqdi32RhQNVmkH?cluster=devnet) |
+| Basketball | Kosner Baskonia vs Monbus Obradoiro | [`2jmHs5h...f2te`](https://solscan.io/account/2jmHs5hCWZ4AGRR3uhfXUpb5fgno3p5mtBaqXurhf2te?cluster=devnet) | [Create](https://solscan.io/tx/4E7GLA3M9qxYsoidEKDCDfPju6UMQ9N9BUswr94reRYTFr5kHaENsWsdYtdpqyvqFnWjqMqm5QjHLfjBwuwvVFtP?cluster=devnet), [Manual](https://solscan.io/tx/5bZR9BQrAhdqsSvxw9YD8xR3jZZjh8fr7QxnQSw7iXoY5AjVkQLVCPZSxYQnzNQnGaK87FvnMPYQpooZ4y7CPSPe?cluster=devnet) |
+| Tennis | Simon Knezevic vs Thanh Minh Truong | [`GK89DRN...o5sA`](https://solscan.io/account/GK89DRNEcqFv7ae6GS2am9dGgVN9d4GKW99yfRiro5sA?cluster=devnet) | [Create](https://solscan.io/tx/5LoYvMnra4Vkmo4cTbxo9xLmw9AZptsYADEgJ5hTyPmQpWFohShT9ZyxzPQHa7KyppRFx1RSFF7VwyfqqmK5hvkN?cluster=devnet), [Manual](https://solscan.io/tx/2DGvsx7GXwWxWin3z1RvNdRgGYwFgivJcJRp4qdfd1mE8YAsnvGucB8RhaaizHXPrYsEmTovE3Y455uyn1NtY7sq?cluster=devnet) |
+| Tennis | Yash Chaurasia vs Anup Bangargi | [`5GAHmQJ...aUD3`](https://solscan.io/account/5GAHmQJAPGR2KMKmpkDKgU3kTZyFM1s55kRHTQabaUD3?cluster=devnet) | [Create](https://solscan.io/tx/5d39r2yZqpGcPp5k1E18HEPn5zP6WkTnUEBMgQJ5LKaXcee6Zf5qmVVzJDph7THGehTeDJr7gt6HdqgzoomSNwWD?cluster=devnet), [Manual](https://solscan.io/tx/4XibehBbGCBj4Cy2Y61DkDHJYyLg7z22myWWGbiLB7erp4A4bzkN9rfBxV1v4eko7b2bgpwXY9b5BXtAwmygppxi?cluster=devnet) |
+| EAFC | Bonanno vs Jonny | [`7ziuWE9...xAgn`](https://solscan.io/account/7ziuWE9X76RHvosCrpB4XZv1wCbvqn29jpDuFfA7xAgn?cluster=devnet) | [Create](https://solscan.io/tx/VDhzPSG6dpDRfEDiaR4gRYeJ7t4fqPfH8ZTDxQ4xFYhWy1UXBdmTDL7xRFHNgLWFzWW8TDeQaWuCdxHAANH9Ucr?cluster=devnet), [Manual](https://solscan.io/tx/5HabZfCJbrwh6t7tMBQFvHZWeHhJqUHd1NvBkBpuxxGkJsGDKmPKjASqsTKEe9SVXvwMcMBaKxXsbtyeo4bn6Q1x?cluster=devnet) |
+| EAFC | Paulo Neto vs Bonanno | [`FfHJGvG...UEvo`](https://solscan.io/account/FfHJGvGEqJ3qezXa9WQRsT7yCABwbYthepAovT6PUEvo?cluster=devnet) | [Create](https://solscan.io/tx/566vhvEYHt52BH1ay1j3sssiVSDuyGJ7W7ayBNReYQ62ggsB4HMuRi5FZ2cYFGy55M4XMxrhPqcXh35sKK5KZV9p?cluster=devnet), [Manual](https://solscan.io/tx/5e8CpCYUCQT2YsrURfch3CvgUpxMJTjMevkwmVTsbm7kbd3Dy97Rt1kTFbqUXpA6uK4H46yZ6UMEdqWKpG1Drs2T?cluster=devnet) |
+
+## 60-second judge check
+
+1. **Watch the 2:25 video** above to see the full loop on Desktop and Mobile: live match forecast vs market odds, opening and funding a Devnet pool, placing manual and agent orders, and settling Spurs vs Fulham after the 1–1 final whistle.
+2. **Open the live app** at [simstar.space/gameday](https://simstar.space/gameday) (no sign-in required for the public slate or model track record). To inspect the settled Spurs–Fulham practice market directly, open [fixture 209664](https://simstar.space/gameday/209664?sport=football&practice=settlement) and click **Confirm 18+ and Unlock** on the Markets tab.
+3. **Verify on-chain locally** with Node.js 22+ (no wallet or API keys required):
 
 ```sh
 npm ci
@@ -23,32 +48,66 @@ npm run typecheck
 npm run inspect
 ```
 
-The inspector reads the demo market from Solana Devnet and requires no signer. You can pass another market address as an argument. The tests exercise creation and settlement with a test client, fixture identity, and the agent's one-order rule.
+`npm run inspect` reads `FZPNEptKF49WCiJXHV32tDHi9VgGtFpTdLgbL52T3i3H` directly from Solana Devnet, checks the Predict Spark program and collateral mint, and prints the decoded resolution state (`"resolved": true, "winningSide": "no"`). You can pass any other Devnet market address as an argument.
 
-## How it works
+## What was built during the hackathon (1–8 Dec 2026)
 
-- `api/forecastr-devnet.cjs` derives the market for a fixture, builds the initialize and fund transaction, and resolves eligible markets from verified results. The host supplies fixture and result adapters. Custom questions also require a host validation function. To run writes in your own environment, use a dedicated Devnet authority and signer.
-- `src/lib/forecastrDevnet.ts` creates a browser-local Devnet practice wallet, requests test credits, simulates orders, and submits with a minimum output after confirmation. It also reads positions and builds claims.
-- `src/components/ForecastrMarketScout.tsx` compares up to three open pools against probabilities supplied by the host. It can execute at most one five-credit order per explicit opt-in when the fresh quote meets the minimum expected edge.
-- `shared/forecastr-devnet.mjs` pins the Devnet program and collateral addresses and defines fixture identity, quote eligibility, and supported settlement rules.
+SimStar already existed before 1 December as a live multi-sport app (web, iOS, macOS, Google Play, and Solana dApp Store) with match stats and the Forecastr probability model across ten sports. Everything below was built during the 1–8 December hackathon window:
+
+- **SimStar Game-Day desk & public Model Track Record:** the `/gameday` match desk comparing Forecastr probabilities against live market implied odds, plus public Brier score / log-loss calibration reporting.
+- **Predict Spark Devnet publisher & settlement (`api/forecastr-devnet.cjs`, `shared/forecastr-devnet.mjs`):** deterministic fixture-scoped market IDs (issuer + sport + canonical fixture ID + optional question), initialize-and-fund transaction builder, 75-minute in-play football trading cutoffs, and verified-score resolution with an explicit draw-resolves-No rule for match-winner pools.
+- **Browser practice wallet & order client (`src/lib/forecastrDevnet.ts`):** browser-local Devnet wallet creation, test-credit faucet requests, exact pm-AMM share simulation with `minOutput` slippage protection, position reads, and winning-share claims.
+- **Bounded Agent Market Search (`src/components/ForecastrMarketScout.tsx`):** scans up to three open pools against Forecastr probabilities, ranks positive expected edge, and can place at most one 5-credit order per explicit user opt-in when the fresh quote still clears the minimum edge at `minOutput`.
+- **Settlement notifications, inspector, and tests:** in-app settlement notifications opening the exact settled market, the no-signer `scripts/inspect-market.mjs` CLI, and unit tests in `tests/integration.test.cjs`.
+
+![SimStar Game-Day Spurs vs Fulham Desktop and Mobile view](docs/gameday-match-forecast.jpg)
+*SimStar Game-Day comparing Forecastr match probabilities against live market consensus on Desktop and Mobile.*
+
+## Why PREDICT pm-AMM
+
+We integrated the deployed [Predict Spark pm-AMM](https://explorer.solana.com/address/GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y?cluster=devnet) rather than building a custom order book, constant-product pool, or parimutuel pot:
+
+- **Time-decaying liquidity matches short, fixed-clock sports events.** SimStar Game-Day covers ten sports (with Devnet practice pools wired for football, basketball, hockey, tennis, darts, CS2, and EAFC). Every fixture has a fixed start time or match clock—including a 75-minute in-play cutoff for football match-winner pools. In Paradigm's pm-AMM, effective liquidity decays with time remaining (`L_eff = L0 * sqrt(T - t)`), so prices sharpen toward 0 or 1 as the cutoff approaches instead of leaving flat liquidity exposed to stale-price sniping.
+- **Always-on quotes across long-tail sports and fixtures (vs order books).** Outside marquee headline matches, most fixtures across ten sports have no resting makers on a CLOB. With the pm-AMM, a single 50-credit deposit gives immediate two-sided quotes for any verified fixture or Yes/No match question.
+- **Clean binary resolution (vs constant-product AMMs).** Standard `x * y = k` pools have no expiry or settlement state and misprice binary outcomes near 0 and 1. Here, resolution (`winningSide`) and 1:1 claims are native program state.
+- **Live pricing and early exit (vs parimutuel).** Parimutuel pots cannot quote an exact share count upfront or let traders exit before full time. The pm-AMM lets both manual users and the agent simulate exact shares, enforce `minOutput`, and trade in-play.
+
+**Current scope and trade-offs:** pools run on Solana Devnet with test credits of zero monetary value, and market resolution is currently submitted by the configured SimStar Devnet issuer from our verified sports feed rather than a trustless on-chain oracle.
+
+## Why Solana
+
+- **Small orders during live play.** A 5-credit order placed mid-match only makes sense when confirmation takes under a second and fees stay a fraction of a cent. Slower finality or dollar-level gas makes both human in-play trades and bounded 5-credit agent orders unworkable.
+- **Existing distribution.** SimStar already ships a dedicated Solana dApp Store build alongside web, iOS, macOS, and Google Play, so Game-Day brings sports fans who already use SimStar directly into Solana prediction markets without asking them to learn a standalone DeFi terminal first.
+
+## How the integration works
+
+SimStar's sports data feeds, forecasting engine, and main application are operated separately in our private product repository; this public repository contains the complete Solana / Predict Spark integration slice and its runnable test harness:
+
+- `api/forecastr-devnet.cjs` — derives the market for a fixture, builds the initialize-and-fund transaction, and resolves eligible markets from verified results. The host supplies `fetchFixture` and `fetchResult` adapters (plus `validateQuestion` / `fetchQuestionResult` for custom questions).
+- `src/lib/forecastrDevnet.ts` — creates a browser-local Devnet practice wallet, requests test credits, simulates orders, submits with `minOutput` after confirmation, reads positions, and builds claims.
+- `src/components/ForecastrMarketScout.tsx` — compares up to three open pools against host-supplied probabilities and executes at most one 5-credit order per opt-in when the fresh quote meets the minimum expected edge.
+- `shared/forecastr-devnet.mjs` — pins the Devnet program and collateral addresses and defines canonical fixture identity, quote eligibility, and settlement rules.
+- `scripts/inspect-market.mjs` — read-only Devnet inspector that decodes any Predict Spark market account with no signer.
 
 ## Market lifecycle
 
 | Stage | What happens |
 | --- | --- |
-| Open and fund | The host authenticates the request and verifies the fixture, its scheduled start, and any match question. The publisher derives the market address from the issuer, sport, fixture, and optional question. The wallet supplies test collateral in the initialize-and-fund transaction. |
-| Trade | Eligible football match-winner pools can open before or during the match. Trading closes 75 minutes after scheduled kickoff, and opening a pool requires enough time for the program’s minimum duration and transaction confirmation. The chain enforces the closing timestamp set at creation. Game Day displays that time and stops offering orders earlier when the match is over or play is suspended. |
-| Await settlement | After the on-chain close, the host checks the official match result. An unresolved result remains pending. The configured settlement job retries it. |
-| Settle and claim | The issuer resolves the pool from the verified result. For “Will the home team win?”, a draw resolves **No**. Wallets can then check their balances and claim winning shares. |
+| Open and fund | The host authenticates the request and verifies the fixture, scheduled kickoff, and optional match question. The publisher derives the market address from the issuer, sport, fixture, and question. The wallet supplies test collateral in the initialize-and-fund transaction. |
+| Trade | Eligible football match-winner pools can open before or during the match. Trading closes 75 minutes after scheduled kickoff, and opening a pool requires enough time for the program's minimum duration and confirmation. The chain enforces the closing timestamp set at creation; Game-Day displays it and stops offering orders early if the match ends or play is suspended. |
+| Await settlement | After the on-chain close, the host checks the official match result. Unresolved or retired/abandoned fixtures remain pending and are retried by the settlement job. |
+| Settle and claim | The issuer resolves the pool from the verified final score. For "Will the home team win?", a draw resolves **No**. Wallets then check balances and claim winning shares. |
 
-Question markets and other sports open with a kickoff cutoff. Existing pool addresses and cutoffs stay as originally recorded, including the Spurs–Fulham demo and its receipts.
+Question markets and non-football sports close at scheduled kickoff. Existing pool addresses and cutoffs stay as originally recorded, including the Spurs–Fulham demo and its receipts.
 
 ## Host integration
 
-1. Supply a canonical fixture through `fetchFixture(id)`, including its ID, status, and scheduled start. Supply `fetchResult(id, fixture)` with a verified final score or winner. For supported Yes/No questions, supply `validateQuestion` and `fetchQuestionResult`. The host owns fixture verification and scheduler cadence.
-2. Configure a dedicated Devnet issuer. Set `FORECASTR_DEVNET_AUTHORITY` on the server and give the client the same public key. Load the signer from `FORECASTR_DEVNET_SIGNER` or `FORECASTR_DEVNET_SIGNER_FILE` on the server. Keep signer material out of the browser and source control.
-3. Use `syncForecastrMarket` to prepare the opening transaction and schedule checks for configured pools. The opening flow accepts a user-funded Devnet wallet. Settlement uses the issuer. An already-resolved market returns its recorded outcome.
-4. Use `loadPracticeMarket` to verify the pool’s issuer and collateral. Simulate the selected side with `preparePracticeOrder` and submit with `confirmPracticeOrder` only after the user approves the individual practice order. The market scout compares up to three candidates and submits at most one five-test-credit order per opt-in.
-5. Read the pool and transaction receipts on [Solana Devnet Explorer](https://explorer.solana.com/?cluster=devnet). The integration uses Devnet test assets and the deployed [Predict Spark program](https://explorer.solana.com/address/GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y?cluster=devnet).
+1. Supply a canonical fixture through `fetchFixture(id)` (ID, status, scheduled start) and `fetchResult(id, fixture)` with a verified final score or winner. For supported Yes/No questions, supply `validateQuestion` and `fetchQuestionResult`.
+2. Configure a dedicated Devnet issuer: set `FORECASTR_DEVNET_AUTHORITY` on the server and expose the same public key to the client. Load the signer from `FORECASTR_DEVNET_SIGNER` or `FORECASTR_DEVNET_SIGNER_FILE` on the server only. Never ship signer keys to the browser or commit them to source control.
+3. Call `syncForecastrMarket` to prepare the opening transaction and run settlement checks. Opening accepts a user-funded Devnet wallet; settlement uses the issuer. Re-running on an already-resolved market returns its recorded outcome.
+4. Use `loadPracticeMarket` to verify the pool's issuer and collateral mint. Simulate with `preparePracticeOrder` and submit with `confirmPracticeOrder` only after explicit user approval. The market scout checks up to three candidates and submits at most one 5-credit order per opt-in.
+5. Inspect pools and receipts on [Solana Devnet Explorer](https://explorer.solana.com/?cluster=devnet) against the deployed [Predict Spark program](https://explorer.solana.com/address/GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y?cluster=devnet).
 
-The public checkout contains the integration and its test harness. The live Game Day page supplies the match feed, forecasts, and authenticated publishing flow. Choose Devnet in Game Day to open or trade practice markets with free test credits. Forecastr’s points competition has its own pre-match pick locks.
+## License
+
+MIT — see [LICENSE](LICENSE).
