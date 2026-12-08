@@ -28,7 +28,7 @@ This repository contains the Solana Devnet **Predict Spark pm-AMM** integration 
 
 ### Multi-sport Devnet runs (8 Dec 2026)
 
-Thirteen additional Devnet pools (50 test credits each) and fifteen finalized orders (thirteen manual, two agent, 5 test credits each) across nine sports, bringing the verified total with Spurs–Fulham, three automatic settlements, and one winning-share claim to **14 Devnet pools and 36 finalized transactions across 9 sports**. All trades use Devnet test credits and any market address below can be copied directly into `npm run inspect <market-address>`:
+Thirteen additional Devnet pools (50 test credits each) and fifteen finalized orders (thirteen manual, two agent, 5 test credits each) across nine sports, bringing the verified total with Spurs–Fulham, five automatic settlements, and one winning-share claim to **14 Devnet pools and 38 finalized transactions across 9 sports**. All trades use Devnet test credits and any market address below can be copied directly into `npm run inspect <market-address>`:
 
 | Sport | Fixture | Market account | Transactions |
 | --- | --- | --- | --- |
@@ -48,7 +48,11 @@ Thirteen additional Devnet pools (50 test credits each) and fifteen finalized or
 
 ### Verified automatic settlements and claim
 
-Finalized Solana Devnet transactions verify that SimStar's scheduled settlement job automatically resolved markets in [tennis](https://solscan.io/tx/4K5k53mtVG8ZonwkjD5LPAh1dt9DehKwAi1UPiNtp7M6JzV7YfVRG1wHmzWwyoYPJkmMeE7zztuqs9V2kqghTK5c?cluster=devnet), [darts](https://solscan.io/tx/4cUhrjP6qAaarANLBXRUKyhJpyZqW8eedQ55PKVvkAt9LtcSWoT5ZKsA9mP6KqnVwh87hqJasUQGv3ASVvSHzatK?cluster=devnet), and [horse racing](https://solscan.io/tx/5g3rwLLnmsT7GfH3ngb8o7vULJY26HMZjYjtEhboeTpxzYJEX2dbnsLobxfBqKjdRqzAvDTizHEeShrYLDWt1dAU?cluster=devnet) (in addition to the settled football market above). A separate transaction verifies a winning-share [claim of 9.51 test credits](https://solscan.io/tx/4RpXQAnBcrdEDwKpXUYHiCS8ma1uamEEfFiEUyoDfecQEWWyq1fKgcXWABurTrTeV5jWu38tngYiEJHg9eTsnbRk?cluster=devnet). No real funds were used.
+Finalized Solana Devnet transactions verify that SimStar's scheduled settlement job automatically resolved five pools across four sports: [tennis](https://solscan.io/tx/4K5k53mtVG8ZonwkjD5LPAh1dt9DehKwAi1UPiNtp7M6JzV7YfVRG1wHmzWwyoYPJkmMeE7zztuqs9V2kqghTK5c?cluster=devnet), [darts](https://solscan.io/tx/4cUhrjP6qAaarANLBXRUKyhJpyZqW8eedQ55PKVvkAt9LtcSWoT5ZKsA9mP6KqnVwh87hqJasUQGv3ASVvSHzatK?cluster=devnet), [horse racing](https://solscan.io/tx/5g3rwLLnmsT7GfH3ngb8o7vULJY26HMZjYjtEhboeTpxzYJEX2dbnsLobxfBqKjdRqzAvDTizHEeShrYLDWt1dAU?cluster=devnet), and two basketball fixtures ([Barça Basket vs Força Lleida](https://solscan.io/tx/3hS11bDRefmPBCmKcVRWpwxqntYfx4uHsy9rMrcW6V5PkBoycU9q29eRdBKUb5J83e833o1MM65FmzsfaCsxwz3s?cluster=devnet) and [Baskonia vs Monbus Obradoiro](https://solscan.io/tx/58Rw9BvfxBax1aAShue1kTZAta43zUULxSKVncMcWQ1t3V43im8JZKCXL9MjEjd5z34WdfHgvBQ6UxQeJcX9J3oe?cluster=devnet)), in addition to the settled football market above. A separate transaction verifies a winning-share [claim of 9.51 test credits](https://solscan.io/tx/4RpXQAnBcrdEDwKpXUYHiCS8ma1uamEEfFiEUyoDfecQEWWyq1fKgcXWABurTrTeV5jWu38tngYiEJHg9eTsnbRk?cluster=devnet). No real funds were used.
+
+![SimStar in-app settlement notifications for darts, horse racing, and basketball](docs/settlement-notifications-1.jpg)
+![SimStar in-app settlement notifications for tennis and basketball](docs/settlement-notifications-2.jpg)
+*In-app settlement notifications fired in SimStar Game-Day on 8 Dec 2026 after scheduled Devnet pool resolution.*
 
 ## Run the checks
 
