@@ -7,7 +7,7 @@ This repository contains the Solana Devnet **Predict Spark pm-AMM** integration 
 
 > **Naming note:** Source files in this repo use the `forecastr` prefix (`forecastr-devnet.cjs`, `forecastrDevnet.ts`, `ForecastrMarketScout.tsx`). **Forecastr** is the internal name for SimStar's forecasting module; users see it as **SimStar Game-Day**.
 
-## Quick links & on-chain receipts
+## Quick links and on-chain receipts
 
 | Item | Link |
 | --- | --- |
@@ -22,7 +22,7 @@ This repository contains the Solana Devnet **Predict Spark pm-AMM** integration 
 
 ### Multi-sport Devnet runs (8 Dec 2026)
 
-Eight additional Devnet pools and ten finalized orders (eight manual, two agent) across four sports — all test credits on Devnet, inspectable locally via `npm run inspect <market-address>`:
+Eight additional Devnet pools and ten finalized orders (eight manual, two agent) across four sports. All trades use Devnet test credits and can be inspected locally with `npm run inspect <market-address>`:
 
 | Sport | Fixture | Market account | Transactions |
 | --- | --- | --- | --- |
@@ -35,11 +35,11 @@ Eight additional Devnet pools and ten finalized orders (eight manual, two agent)
 | EAFC | Bonanno vs Jonny | [`7ziuWE9...xAgn`](https://solscan.io/account/7ziuWE9X76RHvosCrpB4XZv1wCbvqn29jpDuFfA7xAgn?cluster=devnet) | [Create](https://solscan.io/tx/VDhzPSG6dpDRfEDiaR4gRYeJ7t4fqPfH8ZTDxQ4xFYhWy1UXBdmTDL7xRFHNgLWFzWW8TDeQaWuCdxHAANH9Ucr?cluster=devnet), [Manual](https://solscan.io/tx/5HabZfCJbrwh6t7tMBQFvHZWeHhJqUHd1NvBkBpuxxGkJsGDKmPKjASqsTKEe9SVXvwMcMBaKxXsbtyeo4bn6Q1x?cluster=devnet) |
 | EAFC | Paulo Neto vs Bonanno | [`FfHJGvG...UEvo`](https://solscan.io/account/FfHJGvGEqJ3qezXa9WQRsT7yCABwbYthepAovT6PUEvo?cluster=devnet) | [Create](https://solscan.io/tx/566vhvEYHt52BH1ay1j3sssiVSDuyGJ7W7ayBNReYQ62ggsB4HMuRi5FZ2cYFGy55M4XMxrhPqcXh35sKK5KZV9p?cluster=devnet), [Manual](https://solscan.io/tx/5e8CpCYUCQT2YsrURfch3CvgUpxMJTjMevkwmVTsbm7kbd3Dy97Rt1kTFbqUXpA6uK4H46yZ6UMEdqWKpG1Drs2T?cluster=devnet) |
 
-## 60-second judge check
+## Run the checks
 
-1. **Watch the 2:25 video** above to see the full loop on Desktop and Mobile: live match forecast vs market odds, opening and funding a Devnet pool, placing manual and agent orders, and settling Spurs vs Fulham after the 1–1 final whistle.
-2. **Open the live app** at [simstar.space/gameday](https://simstar.space/gameday) (no sign-in required for the public slate or model track record). To inspect the settled Spurs–Fulham practice market directly, open [fixture 209664](https://simstar.space/gameday/209664?sport=football&practice=settlement) and click **Confirm 18+ and Unlock** on the Markets tab.
-3. **Verify on-chain locally** with Node.js 22+ (no wallet or API keys required):
+1. Watch the 2:25 video above for the full flow on Desktop and Mobile: live match forecast against market prices, opening and funding a Devnet pool, manual and agent orders, and settling Spurs vs Fulham after the 1–1 final whistle.
+2. Open [simstar.space/gameday](https://simstar.space/gameday) (no sign-in needed for the public slate or model track record). To view the settled Spurs–Fulham practice market directly, open [fixture 209664](https://simstar.space/gameday/209664?sport=football&practice=settlement) and click **Confirm 18+ and Unlock** on the Markets tab.
+3. Run the local checks with Node.js 22 or newer (no wallet or API keys needed):
 
 ```sh
 npm ci
@@ -67,7 +67,7 @@ SimStar already existed before 1 December as a live multi-sport app (web, iOS, m
 
 We integrated the deployed [Predict Spark pm-AMM](https://explorer.solana.com/address/GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y?cluster=devnet) rather than building a custom order book, constant-product pool, or parimutuel pot:
 
-- **Time-decaying liquidity matches short, fixed-clock sports events.** SimStar Game-Day covers ten sports (with Devnet practice pools wired for football, basketball, hockey, tennis, darts, CS2, and EAFC). Every fixture has a fixed start time or match clock—including a 75-minute in-play cutoff for football match-winner pools. In Paradigm's pm-AMM, effective liquidity decays with time remaining (`L_eff = L0 * sqrt(T - t)`), so prices sharpen toward 0 or 1 as the cutoff approaches instead of leaving flat liquidity exposed to stale-price sniping.
+- **Time-decaying liquidity matches short, fixed-clock sports events.** SimStar Game-Day covers ten sports (with Devnet practice pools wired for football, basketball, hockey, tennis, darts, CS2, and EAFC). Every fixture has a fixed start time or match clock, including a 75-minute in-play cutoff for football match-winner pools. In Paradigm's pm-AMM, effective liquidity decays with time remaining (`L_eff = L0 * sqrt(T - t)`), so prices sharpen toward 0 or 1 as the cutoff approaches instead of leaving flat liquidity exposed to stale-price sniping.
 - **Always-on quotes across long-tail sports and fixtures (vs order books).** Outside marquee headline matches, most fixtures across ten sports have no resting makers on a CLOB. With the pm-AMM, a single 50-credit deposit gives immediate two-sided quotes for any verified fixture or Yes/No match question.
 - **Clean binary resolution (vs constant-product AMMs).** Standard `x * y = k` pools have no expiry or settlement state and misprice binary outcomes near 0 and 1. Here, resolution (`winningSide`) and 1:1 claims are native program state.
 - **Live pricing and early exit (vs parimutuel).** Parimutuel pots cannot quote an exact share count upfront or let traders exit before full time. The pm-AMM lets both manual users and the agent simulate exact shares, enforce `minOutput`, and trade in-play.
@@ -83,11 +83,11 @@ We integrated the deployed [Predict Spark pm-AMM](https://explorer.solana.com/ad
 
 SimStar's sports data feeds, forecasting engine, and main application are operated separately in our private product repository; this public repository contains the complete Solana / Predict Spark integration slice and its runnable test harness:
 
-- `api/forecastr-devnet.cjs` — derives the market for a fixture, builds the initialize-and-fund transaction, and resolves eligible markets from verified results. The host supplies `fetchFixture` and `fetchResult` adapters (plus `validateQuestion` / `fetchQuestionResult` for custom questions).
-- `src/lib/forecastrDevnet.ts` — creates a browser-local Devnet practice wallet, requests test credits, simulates orders, submits with `minOutput` after confirmation, reads positions, and builds claims.
-- `src/components/ForecastrMarketScout.tsx` — compares up to three open pools against host-supplied probabilities and executes at most one 5-credit order per opt-in when the fresh quote meets the minimum expected edge.
-- `shared/forecastr-devnet.mjs` — pins the Devnet program and collateral addresses and defines canonical fixture identity, quote eligibility, and settlement rules.
-- `scripts/inspect-market.mjs` — read-only Devnet inspector that decodes any Predict Spark market account with no signer.
+- `api/forecastr-devnet.cjs`: derives the market for a fixture, builds the initialize-and-fund transaction, and resolves eligible markets from verified results. The host supplies `fetchFixture` and `fetchResult` adapters (plus `validateQuestion` / `fetchQuestionResult` for custom questions).
+- `src/lib/forecastrDevnet.ts`: creates a browser-local Devnet practice wallet, requests test credits, simulates orders, submits with `minOutput` after confirmation, reads positions, and builds claims.
+- `src/components/ForecastrMarketScout.tsx`: compares up to three open pools against host-supplied probabilities and executes at most one 5-credit order per opt-in when the fresh quote meets the minimum expected edge.
+- `shared/forecastr-devnet.mjs`: pins the Devnet program and collateral addresses and defines canonical fixture identity, quote eligibility, and settlement rules.
+- `scripts/inspect-market.mjs`: read-only Devnet inspector that decodes any Predict Spark market account with no signer.
 
 ## Market lifecycle
 
@@ -110,4 +110,4 @@ Question markets and non-football sports close at scheduled kickoff. Existing po
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
